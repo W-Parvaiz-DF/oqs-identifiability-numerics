@@ -1,7 +1,7 @@
 # Identifiability numerics: driven two-qubit system
 
 Code for the numerical example (Sec. V, Figs. 1–2) of
-*Identifiability of Autonomous and Controlled Open Quantum Systems*
+*Identifiability of Driven and Undriven Lindblad Dynamics from Sampled Data*
 (W. Parvaiz, J. Aspman, A. Wodecki, G. Korpas, J. Marecek), arXiv:2501.05270.
 
 
