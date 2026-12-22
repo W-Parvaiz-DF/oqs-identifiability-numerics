@@ -1,3 +1,7 @@
 numpy>=2.0
 scipy>=1.13
 matplotlib>=3.9
+cvxpy>=1.5
+clarabel
+scs
+pysparsepmi @ git+https://github.com/jmarecek/pysparsepmi@a8096eb2dc41f01214f16b8a7c3db201ce079d20

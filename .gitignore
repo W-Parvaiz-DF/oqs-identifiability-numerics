@@ -1,3 +1,4 @@
 __pycache__/
 paper_data.npz
 *.png
+/*.pdf

@@ -6,7 +6,8 @@ in the same folder). Results are cached in paper_data.npz, so you can restyle th
 figures without recomputing; delete that file to recompute.
 
 Outputs: fig1_controls.pdf/.png (noise-free: initial state and control) and
-fig2_shots.pdf/.png (shot noise: autonomous |++> vs driven |00>), at PRA double-column width.
+fig2_shots.pdf/.png (shot noise: undriven |++>, driven |++> and driven |00>), at PRA double-column width.
+The driven |++> curves are read from data/pp_data.npz (written by compute_pp.py, same seeds and settings).
 """
 import os
 import warnings
@@ -103,12 +104,13 @@ def error_panels(series, ylim, yticks):
     """(a) theta, (b) gamma side by side. series: dicts with label, th, ga, color, marker, ls, open."""
     fig, axes = plt.subplots(1, 2, figsize=SIZE, sharey=True, layout="constrained")
     fig.get_layout_engine().set(w_pad=0.04, wspace=0.04)
-    for ax, j, tag in zip(axes, [0, 1], [r"(a) $\theta$", r"(b) $\gamma$"]):
+    for ax, j, tag in zip(axes, [0, 1], [r"(a) $\vec{\theta}$", r"(b) $\gamma$"]):
         for s in series:
             e = [s["th"], s["ga"]][j]
             ax.fill_between(K_LIST, e[:, 1], e[:, 2], color=s["color"], alpha=0.18, lw=0)
             ax.plot(K_LIST, e[:, 0], marker=s["marker"], color=s["color"], ls=s.get("ls", "-"),
-                    mfc="white" if s.get("open") else s["color"], label=s["label"])
+                    mfc="white" if s.get("open") else s["color"], label=s["label"],
+                    ms=s.get("ms", mpl.rcParams["lines.markersize"]), lw=s.get("lw", mpl.rcParams["lines.linewidth"]))
         ax.set_xscale("log")
         ax.set_yscale("log")
         ax.set_xlim(14, 900)
@@ -160,18 +162,23 @@ def fig_controls(d):
 
 
 def fig_shots(d):
+    """Shot noise: undriven |++>, driven |++> (same state as the undriven run) and driven |00>."""
+    PROTOCOLS["drive2pp"] = (r"Drive both, $|{+}{+}\rangle$", [0, 1, 2], "++", "#8e5bd6", "v")
+    d = dict(d, **dict(np.load("data/pp_data.npz")))
+    keys = ["autopp", "drive2pp", "drive2"]                         # legend order
     series = []
-    for k in NOISY:
+    for k in ["autopp", "drive2", "drive2pp"]:                      # drawing order: driven |++> on top
         lab, _, _, c, m = PROTOCOLS[k]
+        extra = dict(ms=4.6, lw=1.6) if k == "drive2" else dict(ms=3.0, lw=1.0) if k == "drive2pp" else {}
         for S, ls, hollow in zip(SHOTS, ["-", "--"], [False, True]):
             series.append(dict(label=lab, th=d[f"{k}_S{int(S)}_th"], ga=d[f"{k}_S{int(S)}_ga"],
-                               color=c, marker=m, ls=ls, open=hollow))
+                               color=c, marker=m, ls=ls, open=hollow, **extra))
     fig, (a, b) = error_panels(series, (1e-4, 1e4), [10.0 ** p for p in range(-4, 5, 2)])
     for k in NOISY:
         for ax in (a, b):
             kstar_line(ax, d[f"{k}_kstar"], PROTOCOLS[k][3], label=(ax is a))
     # legend 1 (panel a): protocol = colour + marker; legend 2 (panel b): shots = line style
-    hp = [Line2D([], [], color=PROTOCOLS[k][3], marker=PROTOCOLS[k][4], label=PROTOCOLS[k][0]) for k in NOISY]
+    hp = [Line2D([], [], color=PROTOCOLS[k][3], marker=PROTOCOLS[k][4], label=PROTOCOLS[k][0]) for k in keys]
     hs = [Line2D([], [], color="0.3", ls=ls, marker="o", mfc=mf, label=rf"$S = 10^{{{int(round(np.log10(S)))}}}$")
           for S, ls, mf in zip(SHOTS, ["-", "--"], ["0.3", "white"])]
     a.legend(handles=hp, loc="upper right")
