@@ -1,11 +1,18 @@
 # Identifiability numerics: driven two-qubit system
 
+<<<<<<< HEAD
 Code for the numerical example of
 *Identifiability of Driven and Undriven Lindblad Dynamics from Sampled Data*
 (W. Parvaiz, J. Aspman, A. Wodecki, G. Korpas, J. Marecek), arXiv:2501.05270.
 
 "Extended version" below means the arXiv paper (Sec. V, Figs. 1–3); "short version" means the shorter
 journal version, whose single results figure is `fig_results.pdf`.
+=======
+Code for the numerical example (Sec. V, Figs. 1–2) of
+*Identifiability of Driven and Undriven Lindblad Dynamics from Sampled Data*
+(W. Parvaiz, J. Aspman, A. Wodecki, G. Korpas, J. Marecek), arXiv:2501.05270.
+
+>>>>>>> ff8cea9c2419592d32870342c3d38864e2f55676
 
 Two coupled qubits with local decay, excitation and dephasing are probed with σx pulses and full state
 tomography at uniformly spaced times. From the samples the code
