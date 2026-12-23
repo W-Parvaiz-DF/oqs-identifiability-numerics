@@ -1,25 +1,19 @@
 # Identifiability numerics: driven two-qubit system
 
-<<<<<<< HEAD
-Code for the numerical example of
+Code for the numerical examples of
 *Identifiability of Driven and Undriven Lindblad Dynamics from Sampled Data*
-(W. Parvaiz, J. Aspman, A. Wodecki, G. Korpas, J. Marecek), arXiv:2501.05270.
+(W. Parvaiz, J. Aspman, A. Wodecki, G. Korpas, J. Mareček).
 
-"Extended version" below means the arXiv paper (Sec. V, Figs. 1–3); "short version" means the shorter
-journal version, whose single results figure is `fig_results.pdf`.
-=======
-Code for the numerical example (Sec. V, Figs. 1–2) of
-*Identifiability of Driven and Undriven Lindblad Dynamics from Sampled Data*
-(W. Parvaiz, J. Aspman, A. Wodecki, G. Korpas, J. Marecek), arXiv:2501.05270.
+- **Extended version:** arXiv:2501.05270, Sec. V, Figs. 1–3.
+- **Short version:** the journal version, Sec. 5, whose only figure is `fig_results.pdf`.
 
->>>>>>> ff8cea9c2419592d32870342c3d38864e2f55676
+Two coupled qubits with local decay, excitation and dephasing are probed with σx pulses and full state tomography at
+uniformly spaced times. From the samples the code
 
-Two coupled qubits with local decay, excitation and dephasing are probed with σx pulses and full state
-tomography at uniformly spaced times. From the samples the code
-
-1. estimates the system matrix, by least squares and a matrix logarithm or by maximum likelihood (ML);
-2. reconstructs the Hamiltonian parameters θ and the Kossakowski matrix γ with M⁻¹;
-3. compares the errors with the Cramér–Rao bound (CRB) and with process tomography at the same number of shots;
+1. estimates the Hamiltonian parameters θ and the Kossakowski matrix γ, by least squares and a matrix logarithm or by
+   maximum likelihood (ML), with all 240 parameters free or with the known support of γ (33 parameters);
+2. does so with known, estimated or entirely unknown pulses;
+3. compares the errors with the Cramér–Rao bound (CRB) and with process tomography at the same number of preparations;
 4. tests identifiability of physical parameters (γ ⪰ 0) with a rank test and a semidefinite program.
 
 ## Install
@@ -29,10 +23,11 @@ pip install -r requirements.txt
 ```
 
 This also installs [pysparsepmi](https://github.com/jmarecek/pysparsepmi) from GitHub, so `git` must be available.
-Only `positivity.py`, `final_k800.py`, `check_proj.py` and `theorem4/` need more than numpy, scipy and matplotlib.
+Only `projection.py`, `theorem4/` and `proposition6/` need more than numpy, scipy and matplotlib.
 
 Run every script from the root of the repository, e.g. `python theorem4/run_theorem4.py`. Figures are written to the
 current folder; `figures/` holds the versions used in the papers, and `data/` the saved results they are drawn from.
+Setting `OPENBLAS_NUM_THREADS=1` makes the sweeps faster.
 
 ## Files
 
@@ -40,8 +35,11 @@ current folder; `figures/` holds the versions used in the papers, and `data/` th
 
 | File | Purpose |
 | --- | --- |
-| `two_qubit_sampling.py` | Model, structure constants and M, pulses, simulation, shot noise, least-squares estimator, sweep. Running it gives quick-look figures. |
+| `two_qubit_sampling.py` | Model, pulses, simulation, shot noise, least-squares estimator. Running it gives quick-look figures. |
 | `gksl.py` | General conversion between (θ, γ) and the coherence-vector system, reachable subspace, null space. |
+| `ml.py` | Parameter vectors, shot noise, linear estimates, input states of the tomography baseline. |
+| `fits.py` | ML fits with exact Jacobians and their CRBs: trajectories (pulse amplitudes known or fitted) and tomography (input states known or measured), free or with known support. |
+| `runs.py` | ML fit that uses only the intervals without a pulse and needs no model of the pulses. |
 
 **Least-squares estimator: Figs. 1–2 of the extended version**
 
@@ -50,25 +48,25 @@ current folder; `figures/` holds the versions used in the papers, and `data/` th
 | `paper_figures.py` | `fig1_controls` and `fig2_shots`. Results are cached in `paper_data.npz`; delete it to recompute. | 1 min |
 | `compute_pp.py` | The driven \|++⟩ curves of Fig. 2 → `data/pp_data.npz`. | 1 min |
 | `log_branch_stats.py` | How often the noisy one-step maps have no real principal logarithm. | 1 min |
+| `sweep_free.py` | Exact data, using only settings with full-rank data: errors and K\* → `data/free.npz`. | under 1 min |
 | `kstar_any.py` | K\* when one setting, or every setting, must have full-rank data. | seconds |
 | `diag_conditioning.py` | Smallest singular values of the data and the conditioning of the logarithm. | seconds |
 
-**Maximum likelihood, CRB, baseline and positivity: Fig. 3 of the extended version, figure of the short version**
+**Maximum likelihood and tomography: Fig. 3 and Table I of the extended version, Fig. 1 and Table 1 of the short version**
 
 | File | Purpose | Time |
 | --- | --- | --- |
-| `ml.py` | ML fit with exact Jacobians, Fisher information and CRB, process-tomography baseline. | module |
-| `positivity.py` | Projection onto γ ⪰ 0, in general and with the known support of γ (cvxpy and pysparsepmi). | module |
-| `sweep_free.py` | Exact data: errors and K\* → `data/free.npz`. | under 1 min |
-| `sweep_noise.py PROTOCOL` | Shot noise: ML, CRB and baseline → `data/noise_PROTOCOL.npz`. `PROTOCOL` is `autopp` (undriven \|++⟩), `drive2` (both drives, \|00⟩) or `drive2pp` (both drives, \|++⟩). | 6–20 min |
-| `final_k800.py PROTOCOL SHOTS` | K = 800: positivity step and preparation error → `data/k800_*.npy`. Used with `drive2 1e6`, `drive2 1e4` and `drive2pp 1e6`. | 1–3 min |
-| `rmse_vs_crb.py` | Root-mean-square ML error against √CRB, from the saved sweeps. | seconds |
-| `baseline_checks.py` | Baseline against evolution time and preparation error. | seconds |
-| `check_proj.py` | Why the projection can raise the γ error of a biased estimate. | seconds |
-| `fig_results.py` | `fig_results`, the figure of the short version. | seconds |
-| `fig_ext_ml.py` | `fig3_ml`, Fig. 3 of the extended version. | seconds |
+| `sweep.py PROTOCOL SHOTS` | Fits and CRBs against K → `data/sweep_*.npz`. Used with `undriven 1e6`, `driven 1e6`, `driven 1e4`, `tomography 1e6` and `tomography 1e4`. | 2–40 min each |
+| `restart.py driven 1e6` | After `sweep.py driven 1e6`: repeats the few fits that stopped at a local minimum → `data/final_*.npz`. | seconds |
+| `sweep_runs.py SHOTS` | Fit to the intervals without a pulse (`1e6` and `1e4`). | 3 min each |
+| `print_results.py` | The tables, from the saved data. | seconds |
+| `fig_results.py`, `fig_ext_ml.py` | The figure of the short version, and Fig. 3 of the extended version. | seconds |
+| `robust.py` | Bias from drift, rise time, timing jitter and a tilted drive axis; output in `data/robust.txt`. | 10 min |
+| `fixed_budget.py` | Best K at a fixed number of preparations. | 4 min |
+| `tomography_time.py` | Tomography against its evolution time. | seconds |
+| `projection.py`, `positivity.py` | Positivity imposed after estimation, with a certified optimal value from pysparsepmi. | 5 min |
 
-**Physical parameters (`theorem4/`; numbering of the short version)**
+**Physical parameters: Theorem 4 of the short version, Result 3 of the extended version (`theorem4/`)**
 
 | File | Purpose |
 | --- | --- |
@@ -77,6 +75,17 @@ current folder; `figures/` holds the versions used in the papers, and `data/` th
 | `verify_0p.py` | Undriven \|0+⟩: a second physical parameter set with the same trajectory. |
 | `check_support.py` | The same question when the support of γ is known. |
 | `scan.py` | All 36 products of Pauli eigenstates. |
+| `exact_ranks.py` | Ranks of the reachability matrices in rational arithmetic, for the same 36 states. |
+| `exact_theorem4.py` | The dimensions in Theorem 4 in rational arithmetic (3 min). |
+
+**Effect of noise when only positivity ensures identifiability: Proposition 6 of the short version, Result 4 of the extended version (`proposition6/`)**
+
+| File | Purpose |
+| --- | --- |
+| `width.py` | The test without a rank decision, on one qubit: the largest distance to physical parameters within the shot noise falls as S^(−1/2) or as S^(−1/4). |
+| `check_width.py` | The same distances without linearization, with separate GKSL code (4 min). |
+| `slowest_rate.py` | 1,800 one-qubit models, searched for rates slower than S^(−1/4) (10 min). |
+| `qubit_model.py` | The one-qubit model used by the first two. |
 
 **Checks of the proofs (`checks/`)**
 
@@ -84,7 +93,8 @@ current folder; `figures/` holds the versions used in the papers, and `data/` th
 | --- | --- |
 | `kappa.py` | Singular values and condition number of M for N = 2, 3, 4. |
 | `checks_theorem1.py` | Norm identities in the proof of Theorem 1. |
-| `checks_spectral_bound.py` | Eigenvalue bound for each pulse setting. |
+| `checks_eigenvalue_bound.py` | The bound \|Im λ\| ≤ Δ_H + ‖Im γ‖₁ on 1,200 random systems and on the example. |
+| `check_unknown_controls.py` | One driven trajectory determines the parameters and both control Hamiltonians. Uses its own GKSL code. |
 
 ## Model and protocol
 
@@ -105,18 +115,21 @@ current folder; `figures/` holds the versions used in the papers, and `data/` th
      part is used.
   3. Subtract the known drive term.
 
-  Then average over settings and compute (θ, γ) = M⁻¹(A, β). `sweep_free.py` uses only the settings whose data have full
-  rank.
-- **ML estimator.** The model output is fitted to all samples at once, over the generator (240 parameters) and the
-  initial state (15), with weights from the shot-noise variance. Levenberg–Marquardt starts from the least-squares
-  estimate. No logarithm is taken.
-- **Baseline.** 16 known product states evolve without control for τ = 1 and are measured by full tomography, with
-  (K + 1)S/16 shots per expectation value, so that the total number of shots matches the single-trajectory experiment.
-  A variant depolarizes each preparation by an unmodelled 1%.
+  Then average over settings and compute (θ, γ) = M⁻¹(A, β).
+- **ML estimator.** The model output is fitted to all samples at once, with weights from the shot-noise variance.
+  - Unknowns: the initial state (15), the two pulse amplitudes if the system is driven, and either all 240 entries of (θ, γ)
+    ("free") or θ and the two 3×3 blocks of γ ("blocks", 33 parameters).
+  - Levenberg–Marquardt starts from the least-squares estimate, and from other starting points if the residual exceeds the
+    noise.
+  - The simulated amplitudes are 1% higher than the nominal ones that the fit starts from.
+- **Fit without pulses.** Only the runs of intervals without a pulse are used, each with its own unknown initial state and
+  without the first interval after a pulse. The simulated pulses have exponential edges with time constant 0.05 Δt.
+- **Tomography.** 16 product states evolve without control for τ = 1. They are known, or unknown and measured with half of the
+  budget. The total number of preparations, 15(K + 1)S, is the same as for a trajectory.
 - **K\*.** The first K at which the data have rank 16, with singular values below 1e-9 treated as zero; median over 50
   pulse sequences. Figs. 1–2 of the extended version require this of every setting, the short version of one setting.
-- **Statistics.** Median and interquartile range over 50 pulse sequences per K (least squares, exact data) or 20
-  realizations (ML).
+- **Statistics.** 50 realizations per point. Least squares and exact data: median and interquartile range. ML and tomography:
+  root-mean-square error.
 
 ## Reproducibility
 
@@ -126,6 +139,14 @@ libraries can change the last digits. Fonts in the figures depend on those insta
 
 Tested with Python 3.13, numpy 2.5, scipy 1.18, matplotlib 3.11, cvxpy 1.10, clarabel 0.11, scs 3.4 and pysparsepmi 0.1.0
 (the commit pinned in `requirements.txt`).
+
+## Changes in v1.1
+
+- New estimators and comparisons: known support of γ, estimated or unknown pulses, tomography that measures its input states, model
+  errors, fixed budget. They replace the earlier maximum-likelihood sweeps and the comparison with a 1% preparation error.
+- New: `theorem4/`, `proposition6/` and `checks/`.
+- `gksl.reach_space` uses a tolerance of 1e-6. The earlier 1e-9 let rounding errors grow and gave wrong ranks for some initial
+  states; the new values agree with exact arithmetic (`theorem4/exact_ranks.py`).
 
 ## Citation
 

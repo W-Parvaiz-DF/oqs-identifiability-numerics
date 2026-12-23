@@ -1,0 +1,23 @@
+max|Im eig|*dt = 1.77 < pi
+none                                 free   | amplitudes known: theta 6.20e-17 gamma 3.82e-15 chi2/dof 0.00 | fitted: theta 6.62e-17 gamma 3.95e-15 chi2/dof 0.00
+none                                 blocks | amplitudes known: theta 3.03e-17 gamma 9.30e-16 chi2/dof 0.00 | fitted: theta 3.56e-17 gamma 1.01e-15 chi2/dof 0.00
+drift 1% H, 10% rates, sequential    free   | amplitudes known: theta 2.47e-03 gamma 2.65e-01 chi2/dof 2.79 | fitted: theta 2.71e-03 gamma 2.62e-01 chi2/dof 2.79
+drift 1% H, 10% rates, sequential    blocks | amplitudes known: theta 2.42e-03 gamma 9.10e-02 chi2/dof 4.48 | fitted: theta 2.86e-03 gamma 9.22e-02 chi2/dof 4.44
+drift 1% H, 10% rates, interleaved   free   | amplitudes known: theta 1.05e-04 gamma 3.85e-03 chi2/dof 0.00 | fitted: theta 1.07e-04 gamma 3.78e-03 chi2/dof 0.00
+drift 1% H, 10% rates, interleaved   blocks | amplitudes known: theta 8.24e-05 gamma 1.08e-03 chi2/dof 0.00 | fitted: theta 8.52e-05 gamma 1.06e-03 chi2/dof 0.00
+drift 0.1% H, 10% rates, sequential  free   | amplitudes known: theta 2.18e-03 gamma 2.28e-01 chi2/dof 2.29 | fitted: theta 2.37e-03 gamma 2.29e-01 chi2/dof 2.28
+drift 0.1% H, 10% rates, sequential  blocks | amplitudes known: theta 1.67e-03 gamma 8.50e-02 chi2/dof 3.62 | fitted: theta 2.39e-03 gamma 8.49e-02 chi2/dof 3.59
+rise time 0.05 dt                    free   | amplitudes known: theta 8.89e-03 gamma 2.55e-01 chi2/dof 5.59 | fitted: theta 8.13e-03 gamma 2.64e-01 chi2/dof 5.22
+rise time 0.05 dt                    blocks | amplitudes known: theta 9.23e-03 gamma 5.15e-02 chi2/dof 6.38 | fitted: theta 8.59e-03 gamma 4.64e-02 chi2/dof 6.11
+rise time 0.01 dt                    free   | amplitudes known: theta 1.78e-03 gamma 5.08e-02 chi2/dof 0.22 | fitted: theta 1.62e-03 gamma 5.27e-02 chi2/dof 0.21
+rise time 0.01 dt                    blocks | amplitudes known: theta 1.86e-03 gamma 1.04e-02 chi2/dof 0.25 | fitted: theta 1.72e-03 gamma 9.33e-03 chi2/dof 0.24
+jitter 0.02 dt                       free   | amplitudes known: theta 3.22e-04 gamma 1.71e-02 chi2/dof 0.09 | fitted: theta 4.98e-04 gamma 1.75e-02 chi2/dof 0.09
+jitter 0.02 dt                       blocks | amplitudes known: theta 3.15e-04 gamma 3.76e-03 chi2/dof 0.09 | fitted: theta 3.58e-04 gamma 3.79e-03 chi2/dof 0.09
+jitter 0.005 dt                      free   | amplitudes known: theta 8.12e-05 gamma 4.20e-03 chi2/dof 0.01 | fitted: theta 1.16e-04 gamma 4.38e-03 chi2/dof 0.01
+jitter 0.005 dt                      blocks | amplitudes known: theta 8.16e-05 gamma 7.36e-04 chi2/dof 0.01 | fitted: theta 8.45e-05 gamma 7.74e-04 chi2/dof 0.01
+axis tilt 0.01 rad                   free   | amplitudes known: theta 2.47e-03 gamma 9.70e-02 chi2/dof 0.36 | fitted: theta 2.47e-03 gamma 9.67e-02 chi2/dof 0.36
+axis tilt 0.01 rad                   blocks | amplitudes known: theta 1.91e-03 gamma 1.82e-02 chi2/dof 0.44 | fitted: theta 1.92e-03 gamma 1.83e-02 chi2/dof 0.44
+tomography, drift 1% H, 10% rates, sequential  free   theta 3.58e-03 gamma 1.17e-01
+tomography, drift 1% H, 10% rates, sequential  blocks theta 3.05e-03 gamma 7.68e-02
+tomography, drift 1% H, 10% rates, interleaved free   theta 1.31e-05 gamma 1.47e-04
+tomography, drift 1% H, 10% rates, interleaved blocks theta 1.08e-05 gamma 8.24e-05

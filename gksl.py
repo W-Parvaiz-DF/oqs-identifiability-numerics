@@ -69,8 +69,11 @@ class Model:
         return np.append([np.trace(f @ rho).real for f in self.F], 1.0)
 
 
-def reach_space(A, Ns, b, tol=1e-9):
-    """Orthonormal basis of the smallest subspace containing b invariant under A and all Ns."""
+def reach_space(A, Ns, b, tol=1e-6):
+    """Orthonormal basis of the smallest subspace that contains b and is invariant under A and all Ns.
+    A singular value counts as zero below tol. Each step divides rounding errors by the smallest singular value it keeps, so a
+    very small tol lets rounding errors grow into false directions: on the two-qubit example, 1e-9 gives wrong ranks for some
+    initial states, while 1e-7 to 1e-4 agree with exact arithmetic for all 36 in theorem4/exact_ranks.py."""
     mats = [A] + list(Ns)
     Q = b[:, None] / np.linalg.norm(b)
     while True:
@@ -82,7 +85,7 @@ def reach_space(A, Ns, b, tol=1e-9):
         Q = Qn
 
 
-def null_space(M, tol=1e-9):
+def null_space(M, tol=1e-7):
     U, s, Vt = np.linalg.svd(M)
     r = int(np.sum(s > tol * (s[0] if s.size else 1)))
     return Vt[r:].T

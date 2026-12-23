@@ -1,58 +1,33 @@
-"""
-Full-width figure for the extended version: shot noise, S = 1e6; ML estimates, Cramer-Rao bound and
-process tomography at equal shot budget, for (a) theta and (b) gamma.
-Writes fig3_ml.pdf/.png. Reads data/noise_{autopp,drive2,drive2pp}.npz (sweep_noise.py).
-"""
-import numpy as np
-import matplotlib as mpl
-import matplotlib.pyplot as plt
+"""Fig. 3 of the extended version: relative RMS errors (markers) and sqrt(CRB) (lines) of theta and gamma, with all 240 parameters free and
+with the support of gamma known, for S = 1e6 (filled, solid) and S = 1e4 (open, dashed). Reads data/; writes fig3_ml.pdf/.png."""
+import os, numpy as np, matplotlib as mpl, matplotlib.pyplot as plt
 from matplotlib.ticker import FixedLocator, ScalarFormatter, NullFormatter
 from matplotlib.lines import Line2D
-
-mpl.rcParams.update({
-    "font.size": 9, "axes.labelsize": 9, "xtick.labelsize": 8, "ytick.labelsize": 8, "legend.fontsize": 8,
-    "axes.linewidth": 0.6, "lines.linewidth": 1.2, "lines.markersize": 3.5,
-    "xtick.direction": "in", "ytick.direction": "in", "xtick.top": True, "ytick.right": True,
-    "xtick.major.width": 0.6, "ytick.major.width": 0.6, "xtick.minor.width": 0.4, "ytick.minor.width": 0.4,
-    "xtick.major.size": 3, "ytick.major.size": 3, "xtick.minor.size": 1.5, "ytick.minor.size": 1.5,
-    "legend.frameon": False, "legend.handlelength": 2.2,
-})
-P = {"autopp": (r"No control, $|{+}{+}\rangle$", "#eb6834", "D"),
-     "drive2": (r"Drive both, $|00\rangle$", "#2a78d6", "s"),
-     "drive2pp": (r"Drive both, $|{+}{+}\rangle$", "#8e5bd6", "v")}
-KMIN = 100
+mpl.rcParams.update({"font.family": "serif", "mathtext.fontset": "stix", "font.serif": ["STIXGeneral", "DejaVu Serif"],
+    "font.size": 8.5, "axes.labelsize": 8.5, "xtick.labelsize": 7.5, "ytick.labelsize": 7.5, "legend.fontsize": 8, "axes.linewidth": 0.6, "pdf.fonttype": 42, "ps.fonttype": 42,
+    "xtick.direction": "in", "ytick.direction": "in", "xtick.top": True, "ytick.right": True, "xtick.major.size": 3, "ytick.major.size": 3, "xtick.minor.size": 1.5, "ytick.minor.size": 1.5})
+CASES = [("undriven", "exact", r"Undriven, $|{+}{+}\rangle$", "#eb6834", "D"), ("driven", "fitted", r"Driven, $|00\rangle$", "#2a78d6", "s"),
+         ("runs", None, r"Driven, intervals with $\vec{u}=0$", "#1b9e77", "^"), ("tomography", "True", "Tomography, inputs measured", "0.15", "o"), ("tomography", "False", "Tomography, inputs known", "0.55", "v")]
 
 
-def main():
-    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.7), layout="constrained")
-    for j, (ax, tag) in enumerate(zip(axes, [r"(a) $\vec\theta$", r"(b) $\gamma$"])):
-        for k in ["autopp", "drive2", "drive2pp"]:
-            n = np.load(f"data/noise_{k}.npz")
-            K = n["S1000000_K"]; sel = K >= KMIN
-            ml, crb = n["S1000000_ml"][sel, :, j], n["S1000000_crb"][sel, :, j]
-            lab, c, m = P[k]
-            q = np.percentile(ml, [50, 25, 75], axis=1)
-            ax.plot(K[sel], np.median(crb, axis=1), color=c, ls="--", lw=1.0)
-            ax.errorbar(K[sel], q[0], yerr=[q[0] - q[1], q[2] - q[0]], fmt=m, color=c, elinewidth=0.7, capsize=0)
-            if k == "drive2":
-                for key, ls in [("base", "-"), ("bspam", "--")]:
-                    e = np.median(n[f"S1000000_{key}"][sel, :, j], axis=1)
-                    ax.plot(K[sel], e, color="k", ls=ls, marker="x", ms=3.5, lw=0.9)
-        ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(85, 900)
-        ax.xaxis.set_major_locator(FixedLocator([100, 200, 500, 800]))
-        ax.xaxis.set_major_formatter(ScalarFormatter()); ax.xaxis.set_minor_formatter(NullFormatter())
-        ax.set_xlabel(r"Number of samples $K$")
-        ax.text(0.03, 0.04, tag, transform=ax.transAxes, ha="left", va="bottom")
-    axes[0].set_ylabel("Relative error")
-    axes[0].set_ylim(5e-5, 0.2); axes[1].set_ylim(4e-3, 6)
-    hp = [Line2D([], [], color=P[k][1], marker=P[k][2], ls="none", label=P[k][0] + ", ML") for k in P]
-    hs = [Line2D([], [], color="0.3", ls="--", label=r"$\sqrt{\mathrm{CRB}}$"),
-          Line2D([], [], color="k", marker="x", label="Tomography, ideal preparations"),
-          Line2D([], [], color="k", marker="x", ls="--", label="Tomography, 1% preparation error")]
-    fig.legend(handles=hp + hs, loc="outside upper center", ncol=3, frameon=False)
-    fig.savefig("fig3_ml.pdf")
-    fig.savefig("fig3_ml.png", dpi=150)
+def load(name, S):
+    fn = f"data/final_{name}_S{S}.npz"; fn = fn if os.path.exists(fn) else fn.replace("final_", "sweep_")
+    return np.load(fn) if os.path.exists(fn) else None
 
 
-if __name__ == "__main__":
-    main()
+fig, axes = plt.subplots(1, 4, figsize=(7.05, 2.35), layout="constrained"); fig.get_layout_engine().set(w_pad=0.015, h_pad=0.015, wspace=0.02)
+for ax, (m, j, tag) in zip(axes, [("free", 0, r"(a) $\vec{\theta}$, free"), ("free", 1, r"(b) $\gamma$, free"), ("blocks", 0, r"(c) $\vec{\theta}$, known support"), ("blocks", 1, r"(d) $\gamma$, known support")]):
+    for name, k, _, c, mk in CASES:
+        for S, ls, fill in ((10000, (0, (4, 1.6)), False), (1000000, "-", True)):
+            d = load(name, S)
+            if d is None: continue
+            K = d["K"]; key = f"{m}_{k}" if k else m
+            e, b = (np.sqrt(np.nanmean(d[key + s][:, :, j] ** 2, 1)) for s in ("_err", "_crb"))
+            first = {("runs", "free", 1000000): 150, ("runs", "free", 10000): 300}.get((name, m, S), 100)      # before that, the fit does not reach its bound
+            ok = np.isfinite(b) & (K >= first); ax.plot(K[ok], b[ok], color=c, ls=ls, lw=0.9); ax.plot(K[ok], e[ok], ls="none", marker=mk, ms=3.2, mec=c, mfc=c if fill else "white", mew=0.7)
+    ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(88, 910); ax.xaxis.set_major_locator(FixedLocator([100, 200, 400, 800])); ax.xaxis.set_major_formatter(ScalarFormatter()); ax.xaxis.set_minor_formatter(NullFormatter())
+    ax.set_xlabel(r"Number of samples $K$", labelpad=1); ax.set_title(tag, fontsize=8.5, pad=3)
+axes[0].set_ylabel("Relative error", labelpad=1)
+h = [Line2D([], [], color=c, marker=mk, ms=3.2, lw=0.9, label=lab) for _, _, lab, c, mk in CASES] + [Line2D([], [], ls="none", label=" "), Line2D([], [], color="k", lw=0.9, label=r"$S=10^6$"), Line2D([], [], color="k", lw=0.9, ls=(0, (4, 1.6)), label=r"$S=10^4$")]
+fig.legend(handles=h, loc="outside upper center", ncol=4, frameon=False, handlelength=2.0, columnspacing=1.2, handletextpad=0.5, borderaxespad=0.1, labelspacing=0.3)
+fig.savefig("fig3_ml.pdf"); fig.savefig("fig3_ml.png", dpi=250)
