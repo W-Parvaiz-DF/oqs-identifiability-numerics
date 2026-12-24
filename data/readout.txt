@@ -1,0 +1,31 @@
+max|Im eig|*dt = 1.77 < pi
+0.1%, symmetric          free   undriven                     theta 3.4e-07 gamma 0.006
+0.1%, symmetric          free   driven                       theta 3.4e-07 gamma 0.006
+0.1%, symmetric          free   u = 0 only                   theta 3.4e-07 gamma 0.006
+0.1%, symmetric          free   tomography, inputs measured  theta 3.4e-07 gamma 0.006
+0.1%, symmetric          free   tomography, inputs known     theta 2.4e-06 gamma 0.019
+0.1%, symmetric          blocks undriven                     theta 2.3e-04 gamma 0.002
+0.1%, symmetric          blocks driven                       theta 1.4e-04 gamma 0.003
+0.1%, symmetric          blocks u = 0 only                   theta 1.4e-04 gamma 0.003
+0.1%, symmetric          blocks tomography, inputs measured  theta 2.1e-04 gamma 0.001
+0.1%, symmetric          blocks tomography, inputs known     theta 9.8e-05 gamma 0.019
+1%, symmetric            free   undriven                     theta 3.5e-05 gamma 0.062
+1%, symmetric            free   driven                       theta 3.5e-05 gamma 0.062
+1%, symmetric            free   u = 0 only                   theta 3.5e-05 gamma 0.062
+1%, symmetric            free   tomography, inputs measured  theta 3.5e-05 gamma 0.062
+1%, symmetric            free   tomography, inputs known     theta 1.9e-05 gamma 0.187
+1%, symmetric            blocks undriven                     theta 2.3e-03 gamma 0.019
+1%, symmetric            blocks driven                       theta 1.4e-03 gamma 0.027
+1%, symmetric            blocks u = 0 only                   theta 1.4e-03 gamma 0.027
+1%, symmetric            blocks tomography, inputs measured  theta 2.2e-03 gamma 0.010
+1%, symmetric            blocks tomography, inputs known     theta 1.0e-03 gamma 0.189
+0.5% for 0, 1.5% for 1   free   undriven                     theta 2.4e-05 gamma 0.146
+0.5% for 0, 1.5% for 1   free   driven                       theta 1.2e-02 gamma 0.647
+0.5% for 0, 1.5% for 1   free   u = 0 only                   theta 2.4e-05 gamma 0.146
+0.5% for 0, 1.5% for 1   free   tomography, inputs measured  theta 2.4e-05 gamma 0.146
+0.5% for 0, 1.5% for 1   free   tomography, inputs known     theta 2.5e-05 gamma 0.238
+0.5% for 0, 1.5% for 1   blocks undriven                     theta 4.9e-03 gamma 0.133
+0.5% for 0, 1.5% for 1   blocks driven                       theta 2.0e-02 gamma 0.280
+0.5% for 0, 1.5% for 1   blocks u = 0 only                   theta 5.4e-03 gamma 0.135
+0.5% for 0, 1.5% for 1   blocks tomography, inputs measured  theta 2.6e-03 gamma 0.122
+0.5% for 0, 1.5% for 1   blocks tomography, inputs known     theta 1.3e-03 gamma 0.238

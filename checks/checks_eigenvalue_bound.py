@@ -1,4 +1,4 @@
-"""Eigenvalue bound |Im lambda| <= Delta_H + ||Im gamma||_1: random systems with N = 2, 3, 4 (Hermitian and physical gamma) and each pulse
+"""Eigenvalue bound |Im lambda| <= Delta_H + (1 - 1/N) ||Im gamma||_1: random systems with N = 2, 3, 4 (Hermitian and physical gamma) and each pulse
 setting of the example. "old" is the weaker bound with ||gamma||_1."""
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))      # shared modules in the repo root
@@ -26,10 +26,10 @@ for N in (2,3,4):
         # check L against the definition on a random matrix
         if t<3:
             R=rng.normal(size=(N,N))+0j;K=np.einsum('jk,kab,jbc->ac',ga,F,F);d=-1j*(H@R-R@H)+np.einsum('jk,jab,bc,kcd->ad',ga,F,R,F)-.5*(K@R+R@K);assert np.allclose((L@R.T.ravel()).reshape(N,N).T,d)
-        im=np.abs(eigvals(L).imag).max();new=e[-1]-e[0]+np.abs(np.linalg.eigvalsh(1j*ga.imag)).sum();old=e[-1]-e[0]+np.abs(np.linalg.eigvalsh(ga)).sum()
+        im=np.abs(eigvals(L).imag).max();new=e[-1]-e[0]+(1-1/N)*np.abs(np.linalg.eigvalsh(1j*ga.imag)).sum();old=e[-1]-e[0]+np.abs(np.linalg.eigvalsh(ga)).sum()
         viol+=im>new+1e-9;r1=max(r1,im/new);r2=max(r2,im/old)
     print(f"N={N}: violations {viol}/400, largest |Im|/bound: new {r1:.3f}, old {r2:.3f}")
 import ml
 g=ml.ga_true;ns=np.abs(np.linalg.eigvalsh(1j*g.imag)).sum()
 for c,Hd in enumerate([0]+ml.tqs.H_DRIVE):
-    e=np.linalg.eigvalsh(ml.tqs.H0+Hd);print(f"example, setting {c}: old {(e[-1]-e[0]+np.trace(g).real)*.5:.3f} new {(e[-1]-e[0]+ns)*.5:.3f} true {np.abs(np.linalg.eigvals(ml.tqs.GEN[c]).imag).max()*.5:.3f}")
+    e=np.linalg.eigvalsh(ml.tqs.H0+Hd);print(f"example, setting {c}: old {(e[-1]-e[0]+np.trace(g).real)*.5:.3f} new {(e[-1]-e[0]+.75*ns)*.5:.3f} true {np.abs(np.linalg.eigvals(ml.tqs.GEN[c]).imag).max()*.5:.3f}")

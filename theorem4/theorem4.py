@@ -1,10 +1,12 @@
 """Test of Theorem 4 (short version; Sec. IV of the extended version): (theta, gamma) is identifiable over gamma' >= 0
 if and only if the spectrahedron {p + d : d in L, gamma + d_gamma >= 0} is the single point p, with L the directions that
-the data do not distinguish. (i) rank test on the kernel of gamma, (ii) semidefinite program."""
+the data do not distinguish. (i) rank test on the kernel of gamma, (ii) semidefinite program. If positivity restores identifiability, (ii) has no
+strictly feasible point and solvers can return a small positive value, so the decision itself is made by decide.py."""
 import sys, pathlib
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))      # shared modules in the repo root
+sys.path[:0] = [str(pathlib.Path(__file__).resolve().parents[1]), str(pathlib.Path(__file__).resolve().parent)]      # shared modules
 import numpy as np, cvxpy as cp
 from gksl import Model, reach_space, null_space
+from decide import decide
 
 
 def physical_test(model, p, Ns, b, verbose=False):
@@ -45,4 +47,5 @@ def physical_test(model, p, Ns, b, verbose=False):
         prob.solve(solver=cp.SCS, eps=1e-9, max_iters=200000)
     val = prob.value
     if verbose: print('  status', prob.status)
-    return dict(rank=r, dimL=dimL, face=0, sdp=val, physical=bool(val < 1e-6), hermitian=False)
+    ok, steps, _ = decide(ga, [model.unpack(NL[:, i]) for i in range(dimL)])      # the decision does not compare val with zero
+    return dict(rank=r, dimL=dimL, face=0, sdp=val, physical=ok, steps=steps, hermitian=False)

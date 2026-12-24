@@ -11,7 +11,7 @@ Two coupled qubits with local decay, excitation and dephasing are probed with σ
 uniformly spaced times. From the samples the code
 
 1. estimates the Hamiltonian parameters θ and the Kossakowski matrix γ, by least squares and a matrix logarithm or by
-   maximum likelihood (ML), with all 240 parameters free or with the known support of γ (33 parameters);
+   maximum likelihood (ML), with all 240 parameters free, with γ ⪰ 0 imposed, or with the known support of γ (33 parameters);
 2. does so with known, estimated or entirely unknown pulses;
 3. compares the errors with the Cramér–Rao bound (CRB) and with process tomography at the same number of preparations;
 4. tests identifiability of physical parameters (γ ⪰ 0) with a rank test and a semidefinite program.
@@ -23,7 +23,7 @@ pip install -r requirements.txt
 ```
 
 This also installs [pysparsepmi](https://github.com/jmarecek/pysparsepmi) from GitHub, so `git` must be available.
-Only `projection.py`, `theorem4/` and `proposition6/` need more than numpy, scipy and matplotlib.
+Only `positive.py`, `projection.py`, `theorem4/` and `proposition6/` need more than numpy, scipy and matplotlib.
 
 Run every script from the root of the repository, e.g. `python theorem4/run_theorem4.py`. Figures are written to the
 current folder; `figures/` holds the versions used in the papers, and `data/` the saved results they are drawn from.
@@ -52,29 +52,35 @@ Setting `OPENBLAS_NUM_THREADS=1` makes the sweeps faster.
 | `kstar_any.py` | K\* when one setting, or every setting, must have full-rank data. | seconds |
 | `diag_conditioning.py` | Smallest singular values of the data and the conditioning of the logarithm. | seconds |
 
-**Maximum likelihood and tomography: Fig. 3 and Table I of the extended version, Fig. 1 and Table 1 of the short version**
+**Maximum likelihood and tomography: Fig. 3 and Tables I and II of the extended version, Fig. 1 and Table 1 of the short version**
 
 | File | Purpose | Time |
 | --- | --- | --- |
 | `sweep.py PROTOCOL SHOTS` | Fits and CRBs against K → `data/sweep_*.npz`. Used with `undriven 1e6`, `driven 1e6`, `driven 1e4`, `tomography 1e6` and `tomography 1e4`. | 2–40 min each |
 | `restart.py driven 1e6` | After `sweep.py driven 1e6`: repeats the few fits that stopped at a local minimum → `data/final_*.npz`. | seconds |
 | `sweep_runs.py SHOTS` | Fit to the intervals without a pulse (`1e6` and `1e4`). | 3 min each |
+| `positive.py PROTOCOL K SHOTS REPS` | The same fits with γ ⪰ 0 imposed in the fit (all parameters free), by Gauss–Newton steps with a semidefinite constraint → `data/positive_*.npz`. With `--starts` it also starts from the true parameters, to check that the result does not depend on the start. The saved files list all combinations used. | 1–15 min each |
 | `print_results.py` | The tables, from the saved data. | seconds |
 | `fig_results.py`, `fig_ext_ml.py` | The figure of the short version, and Fig. 3 of the extended version. | seconds |
-| `robust.py` | Bias from drift, rise time, timing jitter and a tilted drive axis; output in `data/robust.txt`. | 10 min |
+| `undriven_support.py` | The one case that the sweeps do not cover: undriven, known support, S = 1e4. | 1 min |
+| `robust.py` | Bias from drift, rise time, timing jitter and a tilted drive axis; output in `data/robust.txt`. | 20 min |
+| `readout.py` | Bias of every protocol from an uncalibrated readout error; output in `data/readout.txt`. | 10 min |
+| `design.py` | Cramér–Rao bounds of the driven protocol over pulse amplitude, segment length, sampling interval and K; output in `data/design.txt`. | 5 min |
 | `fixed_budget.py` | Best K at a fixed number of preparations. | 4 min |
-| `tomography_time.py` | Tomography against its evolution time. | seconds |
+| `tomography_time.py` | Tomography against its evolution time, and with two or three times. | 1 min |
+| `dropped_intervals.py` | Fit without pulses against the number of intervals dropped after each pulse. | 3 min |
 | `projection.py`, `positivity.py` | Positivity imposed after estimation, with a certified optimal value from pysparsepmi. | 5 min |
 
 **Physical parameters: Theorem 4 of the short version, Result 3 of the extended version (`theorem4/`)**
 
 | File | Purpose |
 | --- | --- |
-| `theorem4.py` | The test: a rank condition on the kernel of γ, then a semidefinite program. |
+| `theorem4.py` | The test: a rank condition on the kernel of γ, then a semidefinite program. The decision is made by `decide.py`. |
+| `decide.py` | Decides both conditions by reducing the cone step by step, without comparing a solver value with zero. Also returns the number of steps k of Proposition 6. |
 | `run_theorem4.py` | The qubit example and the two-qubit model from several initial states. |
 | `verify_0p.py` | Undriven \|0+⟩: a second physical parameter set with the same trajectory. |
 | `check_support.py` | The same question when the support of γ is known. |
-| `scan.py` | All 36 products of Pauli eigenstates. |
+| `scan.py` | All 36 products of Pauli eigenstates, with the margin of every decision (3 min). |
 | `exact_ranks.py` | Ranks of the reachability matrices in rational arithmetic, for the same 36 states. |
 | `exact_theorem4.py` | The dimensions in Theorem 4 in rational arithmetic (3 min). |
 
@@ -82,10 +88,13 @@ Setting `OPENBLAS_NUM_THREADS=1` makes the sweeps faster.
 
 | File | Purpose |
 | --- | --- |
-| `width.py` | The test without a rank decision, on one qubit: the largest distance to physical parameters within the shot noise falls as S^(−1/2) or as S^(−1/4). |
+| `exact_family.py` | The exact calculation that attains S^(−1/4) for σx noise. |
+| `width.py` | The test without a rank decision, on one qubit: the largest projection onto 𝒟 of the physical parameters within the shot noise falls as S^(−1/2) or as S^(−1/4). |
 | `check_width.py` | The same distances without linearization, with separate GKSL code (4 min). |
-| `slowest_rate.py` | 1,800 one-qubit models, searched for rates slower than S^(−1/4) (10 min). |
-| `qubit_model.py` | The one-qubit model used by the first two. |
+| `slowest_rate.py` | 1,800 one-qubit models: identifiability and the number of steps k (3 min). With `--rates`, also the rate itself for every model that is identifiable only through positivity. |
+| `constrained_ml.py` | Fits with γ ⪰ 0 to simulated shot noise: the error falls as S^(−1/2) for γ = 0 and as S^(−1/4) for σx noise (15 min). |
+| `off_boundary.py` | The ambiguity when γ is moved off the boundary of the cone by η is √(5aη). |
+| `qubit_model.py` | The one-qubit model used by the scripts in this folder. |
 
 **Checks of the proofs (`checks/`)**
 
@@ -93,7 +102,9 @@ Setting `OPENBLAS_NUM_THREADS=1` makes the sweeps faster.
 | --- | --- |
 | `kappa.py` | Singular values and condition number of M for N = 2, 3, 4. |
 | `checks_theorem1.py` | Norm identities in the proof of Theorem 1. |
-| `checks_eigenvalue_bound.py` | The bound \|Im λ\| ≤ Δ_H + ‖Im γ‖₁ on 1,200 random systems and on the example. |
+| `checks_theorem2.py` | Remarks on Theorem 2: controls that give full rank for all parameters, aliasing with known controls, the error bound for the one-step map, and why unknown controls need undriven intervals. |
+| `checks_eigenvalue_bound.py` | The bound \|Im λ\| ≤ Δ_H + (1 − 1/N)‖Im γ‖₁ on 1,200 random systems and on the example. |
+| `check_one_qubit.py` | The proof that one qubit never needs more than one step (k ≤ 1). |
 | `check_unknown_controls.py` | One driven trajectory determines the parameters and both control Hamiltonians. Uses its own GKSL code. |
 
 ## Model and protocol
@@ -118,7 +129,7 @@ Setting `OPENBLAS_NUM_THREADS=1` makes the sweeps faster.
   Then average over settings and compute (θ, γ) = M⁻¹(A, β).
 - **ML estimator.** The model output is fitted to all samples at once, with weights from the shot-noise variance.
   - Unknowns: the initial state (15), the two pulse amplitudes if the system is driven, and either all 240 entries of (θ, γ)
-    ("free") or θ and the two 3×3 blocks of γ ("blocks", 33 parameters).
+    ("free") or θ and the two 3×3 blocks of γ ("blocks", 33 parameters). `positive.py` fits all 240 entries subject to γ ⪰ 0.
   - Levenberg–Marquardt starts from the least-squares estimate, and from other starting points if the residual exceeds the
     noise.
   - The simulated amplitudes are 1% higher than the nominal ones that the fit starts from.
@@ -139,6 +150,15 @@ libraries can change the last digits. Fonts in the figures depend on those insta
 
 Tested with Python 3.13, numpy 2.5, scipy 1.18, matplotlib 3.11, cvxpy 1.10, clarabel 0.11, scs 3.4 and pysparsepmi 0.1.0
 (the commit pinned in `requirements.txt`).
+
+## Changes in v1.2
+
+- `positive.py`: fits with γ ⪰ 0 imposed in the fit, for every protocol. Figures and tables updated; the figure of the short version shows θ and γ,
+  for S = 10⁶ and 10⁴.
+- `theorem4/decide.py`: the test of Theorem 4 no longer compares a solver value with zero. The old comparison missed 40 of the 1,800 one-qubit models
+  (pure amplitude damping): 182, not 142, are identifiable only through positivity. The results for two qubits do not change.
+- New: `readout.py`, `design.py`, `undriven_support.py`, `dropped_intervals.py`, `proposition6/exact_family.py`, `constrained_ml.py` and `off_boundary.py`,
+  `checks/checks_theorem2.py` and `check_one_qubit.py`; tomography at several evolution times; sharper eigenvalue bound.
 
 ## Changes in v1.1
 

@@ -1,0 +1,15 @@
+max|Im eig|*dt = 1.77 < pi
+free paper's design: K=800 0.0470, K=200 0.0486, K=100 0.0533
+   amplitude 1, segments (1, 5), interval 0.25, K = 400: 0.0446
+   amplitude 1, segments (1, 1), interval 0.5, K = 400: 0.0452
+   amplitude 1, segments (1, 1), interval 0.5, K = 200: 0.0457
+   amplitude 1, segments (1, 5), interval 0.5, K = 400: 0.0480
+   amplitude 1, segments (1, 5), interval 0.5, K = 200: 0.0486
+   amplitude 1, segments (1, 1), interval 0.25, K = 400: 0.0516
+blocks paper's design: K=800 0.0069, K=200 0.0059, K=100 0.0057
+   amplitude 1, segments (1, 5), interval 0.25, K = 50: 0.0039
+   amplitude 2, segments (1, 1), interval 0.25, K = 50: 0.0040
+   amplitude 4, segments (1, 1), interval 0.25, K = 50: 0.0041
+   amplitude 1, segments (1, 1), interval 0.25, K = 50: 0.0044
+   amplitude 1, segments (1, 1), interval 0.5, K = 50: 0.0046
+   amplitude 1, segments (1, 1), interval 0.25, K = 100: 0.0049

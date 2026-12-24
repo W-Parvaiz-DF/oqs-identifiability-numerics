@@ -1,0 +1,12 @@
+gamma = 0: S = 1e+04, error 2.29e-03
+gamma = 0: S = 1e+05, error 6.98e-04
+gamma = 0: S = 1e+06, error 2.30e-04
+gamma = 0: S = 1e+07, error 6.86e-05
+gamma = 0: S = 1e+08, error 2.08e-05
+   slope per decade: [-0.52 -0.48 -0.53 -0.52]
+gamma = 0.1 e_x e_x^T: S = 1e+04, error 6.31e-02
+gamma = 0.1 e_x e_x^T: S = 1e+05, error 3.24e-02
+gamma = 0.1 e_x e_x^T: S = 1e+06, error 1.82e-02
+gamma = 0.1 e_x e_x^T: S = 1e+07, error 1.02e-02
+gamma = 0.1 e_x e_x^T: S = 1e+08, error 5.95e-03
+   slope per decade: [-0.29 -0.25 -0.25 -0.23]
